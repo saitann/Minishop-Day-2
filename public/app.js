@@ -3,6 +3,7 @@ const money = cents => '$' + (cents / 100).toFixed(2);
 let products = [];
 let cart = [];
 let busy = false;
+let activeCode = '';
 const key = 'minishop-day1';
 function el(tag, text) {
   const element = document.createElement(tag);
@@ -57,30 +58,49 @@ function change(id, delta) {
   else next.push({ id, quantity: delta });
   return update(next.filter(item => item.quantity > 0));
 }
-async function update(next) {
+async function update(next, nextCode = activeCode) {
   if (busy) return;
   busy = true;
   showCart();
   showProducts();
   find('notice').textContent = '';
+  find('coupon-code').disabled = true;
+  find('apply-coupon').disabled = true;
+  find('remove-coupon').disabled = true;
   try {
     const response = await fetch('/api/quote', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next)
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: next, code: nextCode })
     });
     const answer = await response.json();
     if (!response.ok) throw new Error(answer.error);
     cart = next.map(({ id, quantity }) => ({ id, quantity }));
+    activeCode = answer.code;
+    find('coupon-code').value = activeCode;
+    find('applied-code').textContent = activeCode || 'None';
+    find('subtotal').textContent = money(answer.subtotalCents);
+    find('savings').textContent = money(answer.discountCents);
     find('total').textContent = money(answer.totalCents);
+    if (activeCode === 'SAVE10' && answer.subtotalCents < 2500 && cart.length)
+      find('notice').textContent = 'SAVE10 requires a $25.00 subtotal to earn savings.';
     try { localStorage.setItem(key, JSON.stringify(cart)); }
     catch { find('notice').textContent = 'Cart changes will last until you reload.'; }
   } catch (error) {
     find('notice').textContent = error.message;
   } finally {
     busy = false;
+    find('coupon-code').disabled = false;
+    find('apply-coupon').disabled = false;
+    find('remove-coupon').disabled = false;
     showProducts();
     showCart();
   }
 }
+find('coupon-form').addEventListener('submit', event => {
+  event.preventDefault();
+  update(cart.map(item => ({ ...item })), find('coupon-code').value);
+});
+find('remove-coupon').addEventListener('click', () => update(cart.map(item => ({ ...item })), ''));
 async function start() {
   products = await (await fetch('/api/products')).json();
   let saved = [];

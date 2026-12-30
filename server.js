@@ -25,7 +25,8 @@ function createServer() {
           body += part;
           if (body.length > 8192) return json(413, { error: 'Cart too large' });
         }
-        return json(200, quote(JSON.parse(body)));
+        const request = JSON.parse(body);
+        return json(200, quote(request));
       } catch (error) {
         if (error instanceof SyntaxError) return json(400, { error: 'Invalid JSON' });
         if (error instanceof RangeError) return json(400, { error: error.message });
