@@ -11,6 +11,15 @@
 <label>Sort<select id="sort"><option value="">Featured</option><option value="asc">Price low to high</option><option value="desc">Price high to low</option></select></label>
 </div><div id="products"></div></section>
 <aside><h2>Your cart</h2><div id="cart"></div>
+<p>Subtotal <strong id="subtotal">$0.00</strong></p>
+<p>Savings <strong id="savings">$0.00</strong></p>
 <p class="total">Total <strong id="total">$0.00</strong></p>
+<p>Applied coupon <strong id="applied-code">None</strong></p>
+<form id="coupon-form">
+<label for="coupon-code">Coupon code</label>
+<input id="coupon-code" type="text" autocomplete="off">
+<button id="apply-coupon" type="submit">Apply</button>
+<button id="remove-coupon" type="button">Remove</button>
+</form>
 <p role="status" id="notice"></p></aside></main>
 </body></html>
