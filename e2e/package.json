@@ -1,0 +1,11 @@
+{
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  },
+  "name": "minishop-browser-checks",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  }
+}
