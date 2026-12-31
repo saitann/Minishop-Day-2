@@ -29,3 +29,17 @@ test('A2 keeps SAVE10 and explains zero savings below the threshold', async ({ p
   await expect(page.locator('#total')).toHaveText('$24.00');
   await expect(page.getByRole('status')).toContainText(/2500|25\.00|minimum/i);
 });
+
+test('A2 applies SAVE10 at exactly $25', async ({ page }) => {
+  await page.goto('/');
+  const click = name => page.getByRole('button', { name, exact: true }).click();
+  await click('Add Pen tray');
+  await click('Increase Pen tray');
+  await click('Add Pen');
+  await click('Increase Pen');
+  await click('Increase Pen');
+  await page.getByLabel('Coupon code').fill(' save10 ');
+  await click('Apply');
+  await expect(page.locator('#savings')).toHaveText('$2.50');
+  await expect(page.locator('#total')).toHaveText('$22.50');
+});
